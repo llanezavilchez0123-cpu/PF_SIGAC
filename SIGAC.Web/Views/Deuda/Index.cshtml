@@ -1,0 +1,267 @@
+﻿@model IEnumerable<SIGAC.Web.DTOs.DeudaListadoDto>
+
+@{
+    ViewData["Title"] = "Consulta de deudas";
+
+    var deudas = Model.ToList();
+
+    string busqueda = ViewBag.Busqueda as string ?? "";
+
+    string estado = ViewBag.Estado as string ?? "";
+
+    decimal total = deudas.Sum(d => d.Importe);
+
+    decimal pendiente = deudas
+        .Where(d => d.Estado == "PENDIENTE")
+        .Sum(d => d.Importe);
+
+    decimal pagado = deudas
+        .Where(d => d.Estado == "PAGADO")
+        .Sum(d => d.Importe);
+}
+
+<h2>Consulta de deudas</h2>
+
+<p class="text-muted">
+    Consulte los cargos pendientes y pagados de los
+    puestos comerciales.
+</p>
+
+@if (User.IsInRole("Administrador"))
+{
+    <div class="mb-3">
+
+        <a asp-action="GenerarIndividual"
+           class="btn btn-success">
+            + Deuda individual
+        </a>
+
+        <a asp-action="GenerarMasiva"
+           class="btn btn-primary">
+            + Deuda masiva
+        </a>
+
+    </div>
+}
+@if (User.IsInRole("Cajero"))
+{
+    <div class="mb-3">
+
+        <a asp-controller="Pago"
+           asp-action="Registrar"
+           class="btn btn-success">
+
+            + Registrar pago
+
+        </a>
+
+    </div>
+}
+
+<div asp-validation-summary="All"
+     class="text-danger">
+</div>
+
+<!-- INDICADORES -->
+
+<div class="row mb-4 g-3">
+
+    <div class="col-md-4">
+        <div class="card bg-dark text-white">
+            <div class="card-body">
+                <h6>Total consultado</h6>
+                <h3>S/ @total.ToString("N2")</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card bg-warning">
+            <div class="card-body">
+                <h6>Total pendiente</h6>
+                <h3>S/ @pendiente.ToString("N2")</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h6>Total pagado</h6>
+                <h3>S/ @pagado.ToString("N2")</h3>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- FILTROS DE BÚSQUEDA -->
+
+<div class="card mb-4">
+
+    <div class="card-header">
+        Filtros de búsqueda
+    </div>
+
+    <div class="card-body">
+
+        <form asp-action="Index" method="get">
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Puesto o propietario
+                    </label>
+
+                    <input type="text"
+                           name="busqueda"
+                           value="@busqueda"
+                           maxlength="250"
+                           class="form-control"
+                           placeholder="Buscar por código o nombre" />
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <label class="form-label">
+                        Estado
+                    </label>
+
+                    <select name="estado"
+                            class="form-select">
+
+                        <option value="">
+                            Todos
+                        </option>
+
+                        <option value="PENDIENTE"
+                                selected="@(estado == "PENDIENTE")">
+                            Pendiente
+                        </option>
+
+                        <option value="PAGADO"
+                                selected="@(estado == "PAGADO")">
+                            Pagado
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Buscar
+                    </button>
+
+                    <a asp-action="Index"
+                       class="btn btn-secondary">
+                        Limpiar
+                    </a>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div class="alert alert-info">
+    Total de cargos encontrados: @deudas.Count
+</div>
+
+<!-- LISTADO DE DEUDAS -->
+
+<div class="table-responsive">
+
+    <table class="table table-bordered table-hover">
+
+        <thead class="table-dark">
+
+            <tr>
+                <th>ID Cargo</th>
+                <th>N.º Deuda</th>
+                <th>Puesto</th>
+                <th>Propietario</th>
+                <th>Concepto</th>
+                <th>Importe</th>
+                <th>Fecha (UTC)</th>
+                <th>Estado</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            @if (deudas.Count == 0)
+            {
+                <tr>
+                    <td colspan="8"
+                        class="text-center text-muted">
+                        No se encontraron deudas.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var deuda in deudas)
+                {
+                    <tr>
+
+                        <td>@deuda.DetalleDeudaId</td>
+
+                        <td>@deuda.DeudaId</td>
+
+                        <td>@deuda.CodigoPuesto</td>
+
+                        <td>@deuda.NombrePropietario</td>
+
+                        <td>@deuda.ConceptoNombre</td>
+
+                        <td>
+                            S/ @deuda.Importe.ToString("N2")
+                        </td>
+
+                        <td>
+                            @deuda.FechaGeneracion.ToString("dd/MM/yyyy HH:mm")
+                        </td>
+
+                        <td>
+
+                            @if (deuda.Estado == "PENDIENTE")
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    Pendiente
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">
+                                    Pagado
+                                </span>
+                            }
+
+                        </td>
+
+                    </tr>
+                }
+            }
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<a asp-controller="Home"
+   asp-action="Index"
+   class="btn btn-secondary">
+    Volver al inicio
+</a>

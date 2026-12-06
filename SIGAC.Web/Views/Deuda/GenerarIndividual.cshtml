@@ -1,0 +1,180 @@
+﻿@model SIGAC.Web.ViewModels.DeudaGeneracionViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Generar deuda individual";
+}
+
+<div class="container mt-4">
+
+    <h2>Generar deuda individual</h2>
+
+    <p class="text-muted">
+        Seleccione un puesto comercial y los conceptos de cobro.
+    </p>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Mensaje"]
+        </div>
+    }
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-dark text-white">
+            Nueva deuda
+        </div>
+
+        <div class="card-body">
+
+            <form asp-action="GenerarIndividual"
+                  method="post">
+
+                <div asp-validation-summary="All"
+                     class="text-danger">
+                </div>
+
+                <div class="mb-4">
+
+                    <label asp-for="PuestoId"
+                           class="form-label"></label>
+
+                    <select asp-for="PuestoId"
+                            asp-items="Model.Puestos"
+                            class="form-select">
+
+                        <option value="0">
+                            -- Seleccione un puesto --
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="PuestoId"
+                          class="text-danger"></span>
+
+                </div>
+
+                <h5>Conceptos de cobro</h5>
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Seleccionar</th>
+                                <th>Concepto</th>
+                                <th>Importe</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var concepto in Model.Conceptos)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <input type="checkbox"
+                                               name="ConceptoIds"
+                                               value="@concepto.ConceptoId"
+                                               data-importe="@concepto.ImporteReferencial.ToString("0.00", CultureInfo.InvariantCulture)"
+                                               checked="@Model.ConceptoIds.Contains(concepto.ConceptoId)"
+                                               class="form-check-input concepto-check" />
+                                    </td>
+
+                                    <td>@concepto.Nombre</td>
+
+                                    <td>
+                                        S/ @concepto.ImporteReferencial.ToString("N2")
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <span asp-validation-for="ConceptoIds"
+                      class="text-danger"></span>
+
+                <div class="alert alert-info mt-3">
+
+                    <h5>
+                        Total estimado:
+                        <span id="totalDeuda">S/ 0.00</span>
+                    </h5>
+
+                    <p class="mb-0">
+                        Conceptos seleccionados:
+                        <span id="cantidadConceptos">0</span>
+                    </p>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-success">
+                    Generar deuda
+                </button>
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="btn btn-secondary">
+                    Cancelar
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        const checks =
+            document.querySelectorAll('.concepto-check');
+
+        function calcularTotal() {
+
+            let total = 0;
+            let cantidad = 0;
+
+            checks.forEach(function (check) {
+
+                if (check.checked) {
+
+                    total += Number(check.dataset.importe);
+                    cantidad++;
+
+                }
+
+            });
+
+            document.getElementById('totalDeuda')
+                .textContent = 'S/ ' + total.toFixed(2);
+
+            document.getElementById('cantidadConceptos')
+                .textContent = cantidad;
+
+        }
+
+        checks.forEach(function (check) {
+
+            check.addEventListener('change', calcularTotal);
+
+        });
+
+        calcularTotal();
+
+    </script>
+}

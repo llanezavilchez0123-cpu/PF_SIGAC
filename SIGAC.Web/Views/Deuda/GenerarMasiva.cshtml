@@ -1,0 +1,204 @@
+﻿@using System.Globalization
+@model SIGAC.Web.ViewModels.DeudaMasivaViewModel
+
+@{
+    ViewData["Title"] = "Generación masiva de deudas";
+}
+
+<h2>Generación masiva de deudas</h2>
+
+<p class="text-muted">
+    Genere conceptos de cobro para todos los puestos activos.
+</p>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Mensaje"]
+    </div>
+}
+
+<div class="alert alert-info">
+    <strong>Puestos comerciales activos:</strong>
+    @Model.CantidadPuestosActivos
+</div>
+
+<form asp-action="GenerarMasiva" method="post">
+
+    <div asp-validation-summary="All"
+         class="text-danger">
+    </div>
+
+    <div class="card">
+
+        <div class="card-header bg-dark text-white">
+            Selección de conceptos de cobro
+        </div>
+
+        <div class="card-body">
+
+            <table class="table table-bordered table-hover">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Seleccionar</th>
+                        <th>Concepto</th>
+                        <th>Importe</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var concepto in Model.Conceptos)
+                    {
+                        <tr>
+                            <td>
+                                <input type="checkbox"
+                                       name="ConceptoIds"
+                                       value="@concepto.ConceptoId"
+                                       checked="@Model.ConceptoIds.Contains(concepto.ConceptoId)"
+                                       data-importe="@concepto.ImporteReferencial.ToString("0.00", CultureInfo.InvariantCulture)"
+                                       class="form-check-input concepto-check" />
+                            </td>
+
+                            <td>@concepto.Nombre</td>
+
+                            <td>
+                                S/ @concepto.ImporteReferencial.ToString("N2")
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+            <div class="alert alert-primary">
+
+                <h5>Resumen de generación</h5>
+
+                <p>
+                    Conceptos seleccionados:
+                    <strong id="cantidadConceptos">0</strong>
+                </p>
+
+                <p>
+                    Importe por puesto:
+                    <strong id="totalPorPuesto">S/ 0.00</strong>
+                </p>
+
+                <p>
+                    Cantidad de cargos:
+                    <strong id="cantidadCargos">0</strong>
+                </p>
+
+                <h4>
+                    Total estimado:
+                    <span id="totalGeneral">S/ 0.00</span>
+                </h4>
+
+            </div>
+
+            <div class="alert alert-warning">
+                Esta operación generará nuevas deudas para
+                todos los puestos activos. Verifique los conceptos
+                antes de confirmar. El resumen es estimado.
+                Repetir la operación generará nuevas deudas.
+            </div>
+
+            <div class="form-check mb-3">
+
+                <input asp-for="Confirmar"
+                       class="form-check-input" />
+
+                <label asp-for="Confirmar"
+                       class="form-check-label">
+                    Confirmo la generación masiva de deudas.
+                </label>
+
+                <span asp-validation-for="Confirmar"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-success">
+                Generar deudas masivas
+            </button>
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="btn btn-secondary">
+                Cancelar
+            </a>
+
+        </div>
+
+    </div>
+
+</form>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        const puestosActivos = @Model.CantidadPuestosActivos;
+
+        const conceptos =
+            document.querySelectorAll(".concepto-check");
+
+        function calcularTotal() {
+
+            let cantidad = 0;
+            let totalPorPuesto = 0;
+
+            conceptos.forEach(function (concepto) {
+
+                if (concepto.checked) {
+
+                    cantidad++;
+
+                    totalPorPuesto +=
+                        Number(concepto.dataset.importe);
+
+                }
+
+            });
+
+            const cantidadCargos =
+                cantidad * puestosActivos;
+
+            const totalGeneral =
+                totalPorPuesto * puestosActivos;
+
+            document.getElementById("cantidadConceptos")
+                .textContent = cantidad;
+
+            document.getElementById("totalPorPuesto")
+                .textContent =
+                    "S/ " + totalPorPuesto.toFixed(2);
+
+            document.getElementById("cantidadCargos")
+                .textContent = cantidadCargos;
+
+            document.getElementById("totalGeneral")
+                .textContent =
+                    "S/ " + totalGeneral.toFixed(2);
+        }
+
+        conceptos.forEach(function (concepto) {
+
+            concepto.addEventListener(
+                "change",
+                calcularTotal
+            );
+
+        });
+
+        calcularTotal();
+
+    </script>
+}

@@ -1,0 +1,112 @@
+﻿@model List<SIGAC.Web.DTOs.PuestoListadoDto>
+
+@{
+    ViewData["Title"] = "Gestión de puestos";
+}
+
+<div class="container mt-4">
+
+    <h2>Gestión de puestos comerciales</h2>
+    <a asp-action="Registrar"
+       class="btn btn-success mb-3">
+        + Nuevo puesto
+    </a>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Mensaje"]
+        </div>
+    }
+
+    <p class="text-muted">
+        Administración de puestos y propietarios de SIGAC.
+    </p>
+
+    <div class="alert alert-info">
+        Total de puestos registrados: @Model.Count
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-bordered table-hover">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Código</th>
+                    <th>Descripción</th>
+                    <th>Propietario</th>
+                    <th>Tipo</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var puesto in Model)
+                {
+                    <tr>
+                        <td>@puesto.PuestoId</td>
+
+                        <td>@puesto.Codigo</td>
+
+                        <td>
+                            @(puesto.Descripcion ?? "Sin descripción")
+                        </td>
+
+                        <td>@puesto.NombrePropietario</td>
+
+                        <td>
+                            @if (puesto.TipoPropietario == "A")
+                            {
+                                <span class="badge bg-primary">
+                                    Asociación
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-info text-dark">
+                                    Socio
+                                </span>
+                            }
+                        </td>
+
+                        <td>
+                            @if (puesto.Activo)
+                            {
+                                <span class="badge bg-success">
+                                    Activo
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">
+                                    Inactivo
+                                </span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-action="Detalle"
+                               asp-route-id="@puesto.PuestoId"
+                               class="btn btn-info btn-sm">
+                                Detalle
+                            </a>
+
+                            <a asp-action="Editar"
+                               asp-route-id="@puesto.PuestoId"
+                               class="btn btn-warning btn-sm">
+                                Editar
+                            </a>
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

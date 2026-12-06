@@ -1,0 +1,98 @@
+﻿@model SIGAC.Web.ViewModels.ConceptoEdicionViewModel
+
+@{
+    ViewData["Title"] = "Editar concepto";
+}
+
+<div class="container mt-4">
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-dark text-white">
+            <h4 class="mb-0">Editar concepto de cobro</h4>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-action="Editar"
+                  asp-route-id="@Model.ConceptoId"
+                  method="post">
+
+                <input type="hidden" asp-for="ConceptoId" />
+
+                <div asp-validation-summary="All"
+                     class="text-danger">
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="Nombre"
+                           class="form-label"></label>
+
+                    <input asp-for="Nombre"
+                           class="form-control" />
+
+                    <span asp-validation-for="Nombre"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="ImporteReferencial"
+                           class="form-label"></label>
+
+                    <div class="input-group">
+
+                        <span class="input-group-text">S/</span>
+
+                        <input asp-for="ImporteReferencial"
+                               type="number"
+                               step="0.01"
+                               min="0.01"
+                               max="9999999999.99"
+                               class="form-control" />
+
+                    </div>
+
+                    <span asp-validation-for="ImporteReferencial"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="form-check form-switch mb-4">
+
+                    <input asp-for="Activo"
+                           class="form-check-input" />
+
+                    <label asp-for="Activo"
+                           class="form-check-label"></label>
+
+                </div>
+
+                <div class="alert alert-warning">
+                    La modificación del importe no afectará
+                    las deudas generadas anteriormente.
+                </div>
+
+                <button type="submit"
+                        class="btn btn-success">
+                    Guardar cambios
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Cancelar
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

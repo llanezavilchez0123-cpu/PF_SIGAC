@@ -1,0 +1,94 @@
+﻿@model List<SIGAC.Web.Models.Socio>
+
+@{
+    ViewData["Title"] = "Gestión de socios";
+}
+
+<div class="container mt-4">
+
+    <h2>Gestión de socios</h2>
+    <a asp-controller="Socio"
+       asp-action="Registrar"
+       class="btn btn-success mb-3">
+        + Nuevo socio
+    </a>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Mensaje"]
+        </div>
+    }
+
+    <p class="text-muted">
+        Listado de comerciantes registrados en SIGAC.
+    </p>
+
+    <div class="alert alert-info">
+        Total de socios registrados: @Model.Count
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-bordered table-hover">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Documento</th>
+                    <th>Nombres</th>
+                    <th>Apellidos</th>
+                    <th>Teléfono</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var socio in Model)
+                {
+                    <tr>
+                        <td>@socio.SocioId</td>
+                        <td>@socio.Documento</td>
+                        <td>@socio.Nombres</td>
+                        <td>@socio.Apellidos</td>
+                        <td>@(socio.Telefono ?? "Sin teléfono")</td>
+
+                        <td>
+                            @if (socio.Activo)
+                            {
+                                <span class="badge bg-success">
+                                    Activo
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">
+                                    Inactivo
+                                </span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-action="Detalle"
+                               asp-route-id="@socio.SocioId"
+                               class="btn btn-info btn-sm">
+                                Detalle
+                            </a>
+
+                            <a asp-action="Editar"
+                               asp-route-id="@socio.SocioId"
+                               class="btn btn-warning btn-sm">
+                                Editar
+                            </a>
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

@@ -1,0 +1,76 @@
+﻿@model SIGAC.Web.DTOs.PuestoListadoDto
+
+@{
+    ViewData["Title"] = "Detalle del puesto";
+}
+
+<div class="container mt-4">
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-dark text-white">
+            <h4 class="mb-0">Información del puesto</h4>
+        </div>
+
+        <div class="card-body">
+
+            <dl class="row">
+
+                <dt class="col-sm-3">ID</dt>
+                <dd class="col-sm-9">@Model.PuestoId</dd>
+
+                <dt class="col-sm-3">Código</dt>
+                <dd class="col-sm-9">@Model.Codigo</dd>
+
+                <dt class="col-sm-3">Descripción</dt>
+                <dd class="col-sm-9">
+                    @(Model.Descripcion ?? "Sin descripción")
+                </dd>
+
+                <dt class="col-sm-3">Propietario</dt>
+                <dd class="col-sm-9">
+                    @Model.NombrePropietario
+                </dd>
+
+                <dt class="col-sm-3">Tipo de propietario</dt>
+                <dd class="col-sm-9">
+                    @(Model.TipoPropietario == "A"
+                        ? "Asociación" : "Socio")
+                </dd>
+
+                <dt class="col-sm-3">Estado</dt>
+                <dd class="col-sm-9">
+
+                    @if (Model.Activo)
+                    {
+                        <span class="badge bg-success">
+                            Activo
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">
+                            Inactivo
+                        </span>
+                    }
+
+                </dd>
+
+            </dl>
+
+            <a asp-action="Editar"
+               asp-route-id="@Model.PuestoId"
+               class="btn btn-warning">
+                Editar
+            </a>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+                Volver al listado
+            </a>
+
+        </div>
+
+    </div>
+
+</div>

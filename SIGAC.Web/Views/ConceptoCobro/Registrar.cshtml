@@ -1,0 +1,81 @@
+﻿@model SIGAC.Web.ViewModels.ConceptoRegistroViewModel
+
+@{
+    ViewData["Title"] = "Registrar concepto";
+}
+
+<div class="container mt-4">
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-dark text-white">
+            <h4 class="mb-0">Registrar concepto de cobro</h4>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-action="Registrar" method="post">
+
+                <div asp-validation-summary="All"
+                     class="text-danger">
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="Nombre"
+                           class="form-label"></label>
+
+                    <input asp-for="Nombre"
+                           class="form-control"
+                           placeholder="Ejemplo: Agua potable" />
+
+                    <span asp-validation-for="Nombre"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="ImporteReferencial"
+                           class="form-label"></label>
+
+                    <div class="input-group">
+
+                        <span class="input-group-text">S/</span>
+
+                        <input asp-for="ImporteReferencial"
+                               type="number"
+                               step="0.01"
+                               min="0.01"
+                               max="9999999999.99"
+                               class="form-control"
+                               placeholder="0.00" />
+
+                    </div>
+
+                    <span asp-validation-for="ImporteReferencial"
+                          class="text-danger"></span>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-success">
+                    Guardar concepto
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Cancelar
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

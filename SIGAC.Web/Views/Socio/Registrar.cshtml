@@ -1,0 +1,100 @@
+﻿@model SIGAC.Web.ViewModels.SocioRegistroViewModel
+
+@{
+    ViewData["Title"] = "Registrar socio";
+}
+
+<div class="container mt-4">
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-dark text-white">
+            <h4 class="mb-0">Registrar nuevo socio</h4>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-action="Registrar" method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger">
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="Documento"
+                           class="form-label"></label>
+
+                    <input asp-for="Documento"
+                           class="form-control"
+                           placeholder="Ingrese el documento" />
+
+                    <span asp-validation-for="Documento"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+
+                        <label asp-for="Nombres"
+                               class="form-label"></label>
+
+                        <input asp-for="Nombres"
+                               class="form-control" />
+
+                        <span asp-validation-for="Nombres"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <label asp-for="Apellidos"
+                               class="form-label"></label>
+
+                        <input asp-for="Apellidos"
+                               class="form-control" />
+
+                        <span asp-validation-for="Apellidos"
+                              class="text-danger"></span>
+
+                    </div>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="Telefono"
+                           class="form-label"></label>
+
+                    <input asp-for="Telefono"
+                           class="form-control" />
+
+                    <span asp-validation-for="Telefono"
+                          class="text-danger"></span>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-success">
+                    Guardar socio
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Cancelar
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

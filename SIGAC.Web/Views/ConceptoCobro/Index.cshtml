@@ -1,0 +1,91 @@
+﻿@model List<SIGAC.Web.Models.ConceptoCobro>
+
+@{
+    ViewData["Title"] = "Conceptos de cobro";
+}
+
+<div class="container mt-4">
+
+    <h2>Gestión de conceptos de cobro</h2>
+
+    <a asp-action="Registrar"
+       class="btn btn-success mb-3">
+        + Nuevo concepto
+    </a>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Mensaje"]
+        </div>
+    }
+
+    <p class="text-muted">
+        Administración de conceptos y tarifas de SIGAC.
+    </p>
+
+    <div class="alert alert-info">
+        Total de conceptos registrados: @Model.Count
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-bordered table-hover">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Concepto</th>
+                    <th>Importe referencial</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var concepto in Model)
+                {
+                    <tr>
+
+                        <td>@concepto.ConceptoId</td>
+
+                        <td>@concepto.Nombre</td>
+
+                        <td>
+                            S/ @concepto.ImporteReferencial.ToString("N2")
+                        </td>
+
+                        <td>
+                            @if (concepto.Activo)
+                            {
+                                <span class="badge bg-success">
+                                    Activo
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">
+                                    Inactivo
+                                </span>
+                            }
+                        </td>
+
+                        <td>
+                            <a asp-action="Editar"
+                               asp-route-id="@concepto.ConceptoId"
+                               class="btn btn-warning btn-sm">
+                                Editar
+                            </a>
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

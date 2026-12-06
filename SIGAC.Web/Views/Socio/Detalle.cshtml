@@ -1,0 +1,70 @@
+﻿@model SIGAC.Web.Models.Socio
+
+@{
+    ViewData["Title"] = "Detalle del socio";
+}
+
+<div class="container mt-4">
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-dark text-white">
+            <h4 class="mb-0">Información del socio</h4>
+        </div>
+
+        <div class="card-body">
+
+            <dl class="row">
+
+                <dt class="col-sm-3">Código</dt>
+                <dd class="col-sm-9">@Model.SocioId</dd>
+
+                <dt class="col-sm-3">Documento</dt>
+                <dd class="col-sm-9">@Model.Documento</dd>
+
+                <dt class="col-sm-3">Nombres</dt>
+                <dd class="col-sm-9">@Model.Nombres</dd>
+
+                <dt class="col-sm-3">Apellidos</dt>
+                <dd class="col-sm-9">@Model.Apellidos</dd>
+
+                <dt class="col-sm-3">Teléfono</dt>
+                <dd class="col-sm-9">
+                    @(Model.Telefono ?? "Sin teléfono")
+                </dd>
+
+                <dt class="col-sm-3">Estado</dt>
+
+                <dd class="col-sm-9">
+                    @if (Model.Activo)
+                    {
+                        <span class="badge bg-success">
+                            Activo
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">
+                            Inactivo
+                        </span>
+                    }
+                </dd>
+
+            </dl>
+
+            <a asp-action="Editar"
+               asp-route-id="@Model.SocioId"
+               class="btn btn-warning">
+                Editar
+            </a>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+                Volver al listado
+            </a>
+
+        </div>
+
+    </div>
+
+</div>

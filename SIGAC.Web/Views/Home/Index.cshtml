@@ -1,0 +1,116 @@
+﻿@{
+    ViewData["Title"] = "Inicio";
+}
+
+<div class="container mt-5">
+
+    <div class="text-center mb-5">
+
+        <h1 class="display-4 fw-bold text-success">
+            SIGAC
+        </h1>
+
+        <h4>
+            Sistema Integral de Gestión de Asociaciones Comerciales
+        </h4>
+
+        <p class="text-muted">
+            Plataforma de administración comercial y gestión financiera.
+        </p>
+
+    </div>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="card shadow-sm">
+
+            <div class="card-header bg-dark text-white">
+                <h4 class="mb-0">Bienvenido a SIGAC</h4>
+            </div>
+
+            <div class="card-body p-4">
+
+                <div class="alert alert-success">
+
+                    <h4>
+                        ¡Bienvenido, @(User.Identity?.Name)!
+                    </h4>
+
+                    <p class="mb-0">
+                        Has iniciado sesión correctamente en SIGAC.
+                    </p>
+
+                </div>
+
+                <p>
+                    <strong>Usuario:</strong>
+                    @(User.Identity?.Name)
+                </p>
+
+                <p>
+                    <strong>Rol:</strong>
+
+                    @if (User.IsInRole("Administrador"))
+                    {
+                        <span class="badge bg-primary">
+                            Administrador
+                        </span>
+                    }
+                    else if (User.IsInRole("Cajero"))
+                    {
+                        <span class="badge bg-success">
+                            Cajero
+                        </span>
+                    }
+                </p>
+
+                <p>
+                    <strong>Sesión:</strong>
+
+                    <span class="badge bg-success">
+                        Activa
+                    </span>
+                </p>
+
+                <hr />
+
+                <form asp-controller="Cuenta"
+                      asp-action="CerrarSesion"
+                      method="post">
+
+                    <button type="submit"
+                            class="btn btn-danger">
+                        Cerrar sesión
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm text-center">
+
+            <div class="card-body p-5">
+
+                <h3>Bienvenido a nuestra plataforma</h3>
+
+                <p class="text-muted">
+                    Inicia sesión para acceder a las funcionalidades
+                    del sistema.
+                </p>
+
+                <a asp-controller="Cuenta"
+                   asp-action="Login"
+                   class="btn btn-success">
+                    Iniciar sesión
+                </a>
+
+            </div>
+
+        </div>
+    }
+
+</div>

@@ -1,0 +1,304 @@
+﻿@using System.Globalization
+@model SIGAC.Web.ViewModels.PagoRegistroViewModel
+
+@{
+    ViewData["Title"] = "Registro de pagos";
+}
+
+<h2>Registro de pagos</h2>
+
+<p class="text-muted">
+    Seleccione los cargos pendientes que desea cancelar.
+</p>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Mensaje"]
+    </div>
+}
+
+<div asp-validation-summary="All"
+     class="text-danger">
+</div>
+
+<!-- BÚSQUEDA DE CARGOS -->
+
+<div class="card mb-4">
+
+    <div class="card-header bg-dark text-white">
+        Buscar cargos pendientes
+    </div>
+
+    <div class="card-body">
+
+        <form asp-action="Registrar" method="get">
+
+            <div class="row g-3">
+
+                <div class="col-md-9">
+
+                    <input type="text"
+                           name="busqueda"
+                           value="@Model.Busqueda"
+                           maxlength="250"
+                           class="form-control"
+                           placeholder="Buscar por puesto o propietario" />
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Buscar
+                    </button>
+
+                    <a asp-action="Registrar"
+                       class="btn btn-secondary">
+                        Limpiar
+                    </a>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div class="alert alert-info">
+
+    <strong>Cargos pendientes:</strong>
+    @Model.CargosPendientes.Count
+
+</div>
+
+<!-- FORMULARIO DE PAGO -->
+
+<form asp-action="Registrar"
+      method="post"
+      id="formPago">
+
+    <input type="hidden" asp-for="Busqueda" />
+
+    <div class="card">
+
+        <div class="card-header bg-dark text-white">
+            Selección de cargos
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover">
+
+                    <thead class="table-dark">
+
+                        <tr>
+                            <th>Seleccionar</th>
+                            <th>ID Cargo</th>
+                            <th>Puesto</th>
+                            <th>Propietario</th>
+                            <th>Concepto</th>
+                            <th>Importe</th>
+                            <th>Estado</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model.CargosPendientes.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="7"
+                                    class="text-center text-muted">
+                                    No existen cargos pendientes.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var cargo in Model.CargosPendientes)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <input type="checkbox"
+                                               name="DetalleDeudaIds"
+                                               value="@cargo.DetalleDeudaId"
+                                               data-importe="@cargo.Importe.ToString("0.00", CultureInfo.InvariantCulture)"
+                                               class="form-check-input cargo-check"
+                                               aria-label="Seleccionar cargo @cargo.DetalleDeudaId" />
+                                    </td>
+
+                                    <td>@cargo.DetalleDeudaId</td>
+
+                                    <td>@cargo.CodigoPuesto</td>
+
+                                    <td>@cargo.NombrePropietario</td>
+
+                                    <td>@cargo.ConceptoNombre</td>
+
+                                    <td>
+                                        S/ @cargo.Importe.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-warning text-dark">
+                                            Pendiente
+                                        </span>
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- RESUMEN DEL PAGO -->
+
+            <div class="alert alert-success">
+
+                <h5>Resumen del pago</h5>
+
+                <p>
+                    Cargos seleccionados:
+                    <strong id="cantidadCargos">0</strong>
+                </p>
+
+                <h3>
+                    Total a pagar:
+                    <span id="totalPago">S/ 0.00</span>
+                </h3>
+
+            </div>
+
+            <div class="alert alert-warning">
+                Cada cargo seleccionado deberá cancelarse
+                en su totalidad. No se permiten pagos parciales
+                ni pagos duplicados.
+            </div>
+
+            <div class="form-check mb-3">
+
+                <input type="checkbox"
+                       name="Confirmar"
+                       value="true"
+                       id="Confirmar"
+                       class="form-check-input"
+                       required />
+
+                <label for="Confirmar"
+                       class="form-check-label">
+                    Confirmo que he recibido el importe total del pago.
+                </label>
+
+            </div>
+
+            <button type="submit"
+                    id="btnRegistrar"
+                    class="btn btn-success"
+                    disabled>
+                Registrar pago
+            </button>
+
+            <a asp-controller="Deuda"
+               asp-action="Index"
+               class="btn btn-primary">
+                Consultar deudas
+            </a>
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="btn btn-secondary">
+                Cancelar
+            </a>
+
+        </div>
+
+    </div>
+
+</form>
+
+@section Scripts {
+
+    <script>
+
+        const cargos =
+            document.querySelectorAll(".cargo-check");
+
+        const confirmar =
+            document.getElementById("Confirmar");
+
+        const boton =
+            document.getElementById("btnRegistrar");
+
+        function calcularPago() {
+
+            let cantidad = 0;
+            let totalCentimos = 0;
+
+            cargos.forEach(function (cargo) {
+
+                if (cargo.checked) {
+
+                    cantidad++;
+
+                    totalCentimos += Math.round(
+                        Number(cargo.dataset.importe) * 100
+                    );
+
+                }
+
+            });
+
+            document.getElementById("cantidadCargos")
+                .textContent = cantidad;
+
+            document.getElementById("totalPago")
+                .textContent =
+                    "S/ " + (totalCentimos / 100).toFixed(2);
+
+            boton.disabled =
+                cantidad === 0 || !confirmar.checked;
+        }
+
+        cargos.forEach(function (cargo) {
+
+            cargo.addEventListener("change", function () {
+
+                confirmar.checked = false;
+
+                calcularPago();
+
+            });
+
+        });
+
+        confirmar.addEventListener(
+            "change",
+            calcularPago
+        );
+
+        document.getElementById("formPago")
+            .addEventListener("submit", function () {
+
+                boton.disabled = true;
+
+                boton.textContent = "Procesando pago...";
+
+            });
+
+        calcularPago();
+
+    </script>
+}
