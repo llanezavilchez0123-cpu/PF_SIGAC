@@ -1,0 +1,223 @@
+@model SIGAC.Web.ViewModels.ReporteDeudasSocioViewModel
+
+@{
+    ViewData["Title"] = "Deudas por socio";
+}
+
+<h2>Reporte de deudas por socio</h2>
+<p class="text-muted">
+    Consulte los puestos, cargos pendientes y pagos aplicados al socio seleccionado.
+</p>
+
+<div class="card mb-4">
+    <div class="card-header bg-dark text-white">Seleccionar socio</div>
+    <div class="card-body">
+        <form asp-action="DeudasPorSocio" method="get" id="form-reporte-deudas"
+              data-grpc-url="@Url.Content("~/")">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-8">
+                    <label asp-for="SocioId" class="form-label"></label>
+                    <select asp-for="SocioId" asp-items="Model.Socios"
+                            class="form-select" required>
+                        <option value="">-- Seleccione un socio --</option>
+                    </select>
+                    <span asp-validation-for="SocioId" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary">Generar reporte</button>
+                    <a asp-action="DeudasPorSocio" class="btn btn-secondary">Limpiar</a>
+                </div>
+            </div>
+        </form>
+        <div asp-validation-summary="ModelOnly" class="text-danger mt-3"></div>
+    </div>
+</div>
+
+<div id="estado-reporte" class="alert alert-info" role="status" hidden></div>
+<div id="error-reporte" class="alert alert-danger" role="alert" hidden></div>
+<div id="resultado-reporte" aria-live="polite">
+@if (Model.Reporte is { } reporte)
+{
+    var pendientes = reporte.Cargos.Where(c => c.Estado == "PENDIENTE").ToList();
+    var pagos = reporte.Cargos.Where(c => c.PagoId.HasValue)
+        .OrderByDescending(c => c.FechaPagoUtc)
+        .ThenByDescending(c => c.PagoId)
+        .ThenByDescending(c => c.DetalleDeudaId)
+        .ToList();
+
+    <div class="alert alert-info">
+        <strong>@reporte.NombreSocio</strong> — Documento: @reporte.Documento
+        <span class="badge @(reporte.Activo ? "bg-success" : "bg-secondary")">
+            @(reporte.Activo ? "Activo" : "Inactivo")
+        </span>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card bg-dark text-white">
+                <div class="card-body">
+                    <h6>Puestos actuales</h6>
+                    <h3>@reporte.Puestos.Count(p => p.EsPropietarioActual)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-warning">
+                <div class="card-body">
+                    <h6>Total pendiente (@pendientes.Count cargos)</h6>
+                    <h3>S/ @Model.TotalPendiente.ToString("N2")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h6>Total pagado (@pagos.Count cargos)</h6>
+                    <h3>S/ @Model.TotalPagado.ToString("N2")</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-dark text-white">Puestos del socio</div>
+        <div class="card-body">
+            <p class="text-muted">
+                Se incluyen los puestos actuales, aunque no tengan cargos,
+                y los puestos con deudas generadas a nombre de este socio.
+            </p>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Código</th>
+                            <th>Descripción</th>
+                            <th>Estado</th>
+                            <th>Relación con el socio</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (reporte.Puestos.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">
+                                    El socio no tiene puestos actuales ni historial de deudas.
+                                </td>
+                            </tr>
+                        }
+                        @foreach (var puesto in reporte.Puestos)
+                        {
+                            <tr>
+                                <td>@puesto.Codigo</td>
+                                <td>@(puesto.Descripcion ?? "Sin descripción")</td>
+                                <td>@(puesto.Activo ? "Activo" : "Inactivo")</td>
+                                <td>@(puesto.EsPropietarioActual ? "Propietario actual" : "Historial de deudas")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-dark text-white">Cargos pendientes</div>
+        <div class="card-body table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID Cargo</th>
+                        <th>N.º Deuda</th>
+                        <th>Puesto</th>
+                        <th>Concepto</th>
+                        <th>Fecha de generación (Perú)</th>
+                        <th>Importe</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (pendientes.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">No tiene cargos pendientes.</td>
+                        </tr>
+                    }
+                    @foreach (var cargo in pendientes)
+                    {
+                        <tr>
+                            <td>@cargo.DetalleDeudaId</td>
+                            <td>@cargo.DeudaId</td>
+                            <td>@cargo.CodigoPuesto</td>
+                            <td>@cargo.ConceptoNombre</td>
+                            <td>@cargo.FechaGeneracionUtc.AddHours(-5).ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>S/ @cargo.Importe.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot class="table-warning">
+                    <tr>
+                        <th colspan="5">TOTAL PENDIENTE</th>
+                        <th>S/ @Model.TotalPendiente.ToString("N2")</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-dark text-white">Pagos aplicados a los cargos del socio</div>
+        <div class="card-body table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>N.º Pago</th>
+                        <th>ID Cargo</th>
+                        <th>Puesto</th>
+                        <th>Concepto</th>
+                        <th>Fecha de pago (Perú)</th>
+                        <th>Cajero</th>
+                        <th>Importe aplicado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (pagos.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">No tiene pagos aplicados.</td>
+                        </tr>
+                    }
+                    @foreach (var pago in pagos)
+                    {
+                        <tr>
+                            <td>@pago.PagoId</td>
+                            <td>@pago.DetalleDeudaId</td>
+                            <td>@pago.CodigoPuesto</td>
+                            <td>@pago.ConceptoNombre</td>
+                            <td>@pago.FechaPagoUtc?.AddHours(-5).ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@pago.Cajero</td>
+                            <td>S/ @pago.ImportePagado?.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot class="table-success">
+                    <tr>
+                        <th colspan="6">TOTAL PAGADO POR EL SOCIO</th>
+                        <th>S/ @Model.TotalPagado.ToString("N2")</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+}
+else if (ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-info">Seleccione un socio para consultar su reporte.</div>
+}
+</div>
+
+<a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Volver al inicio</a>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/generados/reportes-grpc.js" asp-append-version="true"></script>
+    <script src="~/js/reporte-deudas-grpc.js" asp-append-version="true"></script>
+}

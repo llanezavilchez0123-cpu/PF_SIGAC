@@ -114,7 +114,9 @@ namespace SIGAC.Web.Repositories
                 @AsociacionId,
                 @SocioId,
                 'S'
-            );";
+            );
+
+            SELECT @SocioId;";
 
                 using var comando = new SqlCommand(
                     consulta,
@@ -138,10 +140,16 @@ namespace SIGAC.Web.Repositories
                     "@Telefono", SqlDbType.NVarChar, 20
                 ).Value = (object?)socio.Telefono ?? DBNull.Value;
 
-                await comando.ExecuteNonQueryAsync();
+                var resultado = await comando.ExecuteScalarAsync();
+                if (resultado is not int socioId)
+                {
+                    throw new InvalidOperationException(
+                        "No se pudo obtener el identificador del socio.");
+                }
 
                 await transaccion.CommitAsync();
 
+                socio.SocioId = socioId;
                 return true;
             }
             catch (SqlException ex)

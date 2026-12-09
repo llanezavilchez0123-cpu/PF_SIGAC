@@ -129,6 +129,7 @@ namespace SIGAC.Web.Repositories
             Descripcion,
             Activo
         )
+        OUTPUT INSERTED.PuestoId
         SELECT
             p.PropietarioId,
             @Codigo,
@@ -157,9 +158,14 @@ namespace SIGAC.Web.Repositories
 
             try
             {
-                int filas = await comando.ExecuteNonQueryAsync();
+                var resultado = await comando.ExecuteScalarAsync();
+                if (resultado is not int puestoId)
+                {
+                    return false;
+                }
 
-                return filas > 0;
+                puesto.PuestoId = puestoId;
+                return true;
             }
             catch (SqlException ex)
                 when (ex.Number is 2601 or 2627)

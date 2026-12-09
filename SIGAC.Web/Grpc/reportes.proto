@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+option csharp_namespace = "SIGAC.Web.Grpc";
+package sigac.reportes;
+
+import "google/protobuf/timestamp.proto";
+
+service Reportes {
+  rpc ObtenerDeudasPorSocio (DeudasPorSocioSolicitud) returns (DeudasPorSocioRespuesta);
+}
+
+message DeudasPorSocioSolicitud {
+  int32 socio_id = 1;
+}
+
+message DeudasPorSocioRespuesta {
+  int32 socio_id = 1;
+  string documento = 2;
+  string nombre_socio = 3;
+  bool activo = 4;
+  repeated PuestoSocio puestos = 5;
+  repeated CargoSocio cargos = 6;
+  // Importes decimales exactos, con punto y dos decimales, sin separador de miles.
+  string total_pendiente = 7;
+  string total_pagado = 8;
+}
+
+message PuestoSocio {
+  int32 puesto_id = 1;
+  string codigo = 2;
+  optional string descripcion = 3;
+  bool activo = 4;
+  bool es_propietario_actual = 5;
+}
+
+message CargoSocio {
+  int32 detalle_deuda_id = 1;
+  int32 deuda_id = 2;
+  int32 puesto_id = 3;
+  string codigo_puesto = 4;
+  string concepto_nombre = 5;
+  string importe = 6;
+  string estado = 7;
+  google.protobuf.Timestamp fecha_generacion_utc = 8;
+  optional int32 pago_id = 9;
+  google.protobuf.Timestamp fecha_pago_utc = 10;
+  optional string importe_pagado = 11;
+  optional string cajero = 12;
+}

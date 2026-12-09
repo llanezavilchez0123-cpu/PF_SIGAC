@@ -237,6 +237,14 @@
 
                                         </li>
 
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="Reporte"
+                                               asp-action="DeudasPorSocio">
+                                                Deudas por socio
+                                            </a>
+                                        </li>
+
                                     </ul>
 
                                 </li>
@@ -275,6 +283,7 @@
                             <form asp-controller="Cuenta"
                                   asp-action="CerrarSesion"
                                   method="post"
+                                  data-cerrar-sesion
                                   asp-antiforgery="true"
                                   class="mb-0">
 
@@ -314,6 +323,16 @@
 
         <main role="main" class="pb-3">
 
+            @if (User.Identity?.IsAuthenticated == true &&
+                 (User.IsInRole("Administrador") || User.IsInRole("Cajero")))
+            {
+                <aside id="notificaciones" data-url="@Url.Content("~/hubs/notificaciones")"
+                       aria-label="Notificaciones en tiempo real">
+                    <p id="estado-notificaciones" class="text-muted small" role="status" hidden></p>
+                    <div id="lista-notificaciones" aria-live="polite" aria-relevant="additions"></div>
+                </aside>
+            }
+
             @RenderBody()
 
         </main>
@@ -343,6 +362,13 @@
             asp-append-version="true"></script>
 
     <!-- SCRIPTS ESPECÍFICOS DE CADA VISTA -->
+
+    @if (User.Identity?.IsAuthenticated == true &&
+         (User.IsInRole("Administrador") || User.IsInRole("Cajero")))
+    {
+        <script src="~/lib/signalr/signalr.min.js" asp-append-version="true"></script>
+        <script src="~/js/notificaciones.js" asp-append-version="true"></script>
+    }
 
     @await RenderSectionAsync("Scripts", required: false)
 

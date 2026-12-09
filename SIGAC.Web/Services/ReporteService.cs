@@ -13,6 +13,18 @@ namespace SIGAC.Web.Services
             _reporteRepository = reporteRepository;
         }
 
+        public async Task<ReporteDeudasSocioDto?> ObtenerDeudasPorSocioAsync(
+            int socioId)
+        {
+            if (socioId <= 0)
+            {
+                throw new ArgumentException("Seleccione un socio válido.");
+            }
+
+            return await _reporteRepository.ObtenerDeudasPorSocioAsync(
+                socioId);
+        }
+
         // GENERAR REPORTE DE CAJA
         public async Task<List<ReporteCajaDto>> ObtenerCajaAsync(
             DateOnly desde,

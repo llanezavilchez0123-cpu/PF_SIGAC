@@ -7,11 +7,20 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using SIGAC.Web.Models;
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Antiforgery;
+using SIGAC.Web.Grpc;
+using SIGAC.Web.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Agregar servicios al contenedor.
 builder.Services.AddControllersWithViews();
+builder.Services.AddGrpc();
+builder.Services.AddSignalR();
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = "X-CSRF-TOKEN";
+});
 // Inyección de dependencias
 builder.Services.AddSingleton<ConexionBD>();
 // Módulo de socios
@@ -40,6 +49,8 @@ builder.Services.AddScoped<IPagoService, PagoService>();
 // MÓDULO DE REPORTES
 builder.Services.AddScoped<IReporteRepository, ReporteRepository>();
 builder.Services.AddScoped<IReporteService, ReporteService>();
+// NOTIFICACIONES EN TIEMPO REAL
+builder.Services.AddScoped<INotificacionesService, NotificacionesService>();
 
 // AUTENTICACIÓN MEDIANTE COOKIES
 builder.Services.AddAuthentication(
@@ -63,6 +74,38 @@ builder.Services.AddAuthentication(
             TimeSpan.FromMinutes(30);
 
         options.SlidingExpiration = true;
+
+        options.Events.OnRedirectToLogin = contexto =>
+        {
+            if (contexto.Request.Path.StartsWithSegments("/api") ||
+                contexto.Request.Path.StartsWithSegments("/sigac.reportes.Reportes") ||
+                contexto.Request.Path.StartsWithSegments("/hubs/notificaciones"))
+            {
+                contexto.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            }
+            else
+            {
+                contexto.Response.Redirect(contexto.RedirectUri);
+            }
+
+            return Task.CompletedTask;
+        };
+
+        options.Events.OnRedirectToAccessDenied = contexto =>
+        {
+            if (contexto.Request.Path.StartsWithSegments("/api") ||
+                contexto.Request.Path.StartsWithSegments("/sigac.reportes.Reportes") ||
+                contexto.Request.Path.StartsWithSegments("/hubs/notificaciones"))
+            {
+                contexto.Response.StatusCode = StatusCodes.Status403Forbidden;
+            }
+            else
+            {
+                contexto.Response.Redirect(contexto.RedirectUri);
+            }
+
+            return Task.CompletedTask;
+        };
     });
 
 builder.Services.AddAuthorization();
@@ -112,12 +155,34 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseGrpcWeb();
 app.UseRateLimiter();
 app.UseAuthentication();
 
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+app.MapControllers();
+app.MapGrpcService<ReportesGrpcService>().EnableGrpcWeb();
+app.MapHub<NotificacionesHub>("/hubs/notificaciones", opciones =>
+{
+    opciones.CloseOnAuthenticationExpiration = true;
+});
+
+// La API utiliza la sesión existente; las escrituras requieren este token.
+app.MapGet("/api/antiforgery", (
+    IAntiforgery antiforgery, HttpContext contexto) =>
+{
+    var tokens = antiforgery.GetAndStoreTokens(contexto);
+    contexto.Response.Headers.CacheControl = "no-store";
+
+    return Results.Ok(new
+    {
+        Token = tokens.RequestToken,
+        Encabezado = tokens.HeaderName
+    });
+}).RequireAuthorization();
 
 app.MapControllerRoute(
     name: "default",
