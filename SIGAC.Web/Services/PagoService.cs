@@ -5,10 +5,14 @@ namespace SIGAC.Web.Services
     public class PagoService : IPagoService
     {
         private readonly IPagoRepository _pagoRepository;
+        private readonly INotificacionesService _notificacionesService;
 
-        public PagoService(IPagoRepository pagoRepository)
+        public PagoService(
+            IPagoRepository pagoRepository,
+            INotificacionesService notificacionesService)
         {
             _pagoRepository = pagoRepository;
+            _notificacionesService = notificacionesService;
         }
 
         // REGISTRAR PAGO
@@ -40,8 +44,12 @@ namespace SIGAC.Web.Services
                     "La selección de cargos no es válida.");
             }
 
-            return await _pagoRepository
+            var pagoId = await _pagoRepository
                 .RegistrarAsync(ids, usuarioId);
+
+            await _notificacionesService.NotificarPagoRegistradoAsync(pagoId);
+
+            return pagoId;
         }
     }
 }

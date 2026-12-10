@@ -10,11 +10,15 @@ namespace SIGAC.Web.Services
     public class DeudaService : IDeudaService
     {
         private readonly IDeudaRepository _deudaRepository;
+        private readonly INotificacionesService _notificacionesService;
 
         // INYECCIÓN DE DEPENDENCIAS
-        public DeudaService(IDeudaRepository deudaRepository)
+        public DeudaService(
+            IDeudaRepository deudaRepository,
+            INotificacionesService notificacionesService)
         {
             _deudaRepository = deudaRepository;
+            _notificacionesService = notificacionesService;
         }
 
         // GENERAR DEUDA INDIVIDUAL
@@ -48,9 +52,17 @@ namespace SIGAC.Web.Services
 
             ValidarUsuario(usuarioId);
 
-            return await _deudaRepository.GenerarMasivaAsync(
+            var cantidadDeudas = await _deudaRepository.GenerarMasivaAsync(
                 conceptos,
                 usuarioId);
+
+            if (cantidadDeudas > 0)
+            {
+                await _notificacionesService.NotificarDeudasGeneradasAsync(
+                    cantidadDeudas);
+            }
+
+            return cantidadDeudas;
         }
 
         // VALIDAR CONCEPTOS DE COBRO
