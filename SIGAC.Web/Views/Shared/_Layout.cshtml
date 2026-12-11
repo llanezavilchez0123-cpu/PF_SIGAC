@@ -1,4 +1,16 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var autenticado = User.Identity?.IsAuthenticated == true;
+    var esAdmin = User.IsInRole("Administrador");
+    var esCajero = User.IsInRole("Cajero");
+
+    var rolActual = esAdmin
+        ? "Administrador"
+        : esCajero
+            ? "Cajero"
+            : "Usuario";
+}
+
+<!DOCTYPE html>
 <html lang="es">
 
 <head>
@@ -12,6 +24,8 @@
 
     <link rel="stylesheet"
           href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+          <link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
 
     <link rel="stylesheet"
           href="~/css/site.css"
@@ -21,6 +35,152 @@
           href="~/SIGAC.Web.styles.css"
           asp-append-version="true" />
 
+    <style>
+
+        /* ===== MENÚ PRINCIPAL ===== */
+
+        .sigac-navbar {
+            background: #145c43;
+            padding: 14px 24px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+        }
+
+        .sigac-navbar .navbar-brand {
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-right: 32px;
+            color: #ffffff;
+        }
+
+        .sigac-navbar .nav-link {
+            color: rgba(255, 255, 255, 0.90);
+            font-size: 0.95rem;
+            font-weight: 500;
+            padding: 10px 14px !important;
+            border-radius: 8px;
+            transition: background 0.2s ease;
+        }
+
+        .sigac-navbar .nav-link:hover,
+        .sigac-navbar .nav-link:focus {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+        }
+
+        /* ===== MENÚS DESPLEGABLES ===== */
+
+        .sigac-navbar .dropdown-menu {
+            border: 1px solid #e8eee9;
+            border-radius: 14px;
+            padding: 8px;
+            margin-top: 10px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .sigac-navbar .dropdown-item {
+            padding: 11px 16px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            color: #24352e;
+        }
+
+        .sigac-navbar .dropdown-item:hover,
+        .sigac-navbar .dropdown-item:focus {
+            background: #eaf5ee;
+            color: #145c43;
+        }
+
+        /* ===== ROL DEL USUARIO ===== */
+
+        .sigac-user-area {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .sigac-role {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .sigac-role svg {
+            width: 21px;
+            height: 21px;
+        }
+
+        /* ===== BOTÓN CERRAR SESIÓN ===== */
+
+        .sigac-logout {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            color: #ffffff;
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .sigac-logout:hover,
+        .sigac-logout:focus {
+            background: #ffffff;
+            color: #145c43;
+            border-color: #ffffff;
+        }
+
+        .sigac-logout svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        /* ===== PIE DE PÁGINA ===== */
+
+        .sigac-footer {
+            padding: 20px 15px;
+            background: #f7f9f8;
+            color: #65756c;
+            font-size: 0.85rem;
+            border-top: 1px solid #e5ebe7;
+            text-align: center;
+        }
+
+        /* ===== DISEÑO RESPONSIVO ===== */
+
+        @@media (max-width: 991.98px) {
+
+            .sigac-navbar {
+                padding: 12px 16px;
+            }
+
+            .sigac-navbar .navbar-collapse {
+                padding-top: 15px;
+            }
+
+            .sigac-user-area {
+                margin-top: 15px;
+                padding-top: 15px;
+                border-top: 1px solid rgba(255, 255, 255, 0.20);
+                justify-content: space-between;
+            }
+
+            .sigac-navbar .dropdown-menu {
+                margin-top: 4px;
+            }
+
+        }
+
+    </style>
+
 </head>
 
 <body>
@@ -29,14 +189,13 @@
 
     <header>
 
-        <nav class="navbar navbar-expand-lg navbar-dark shadow-sm"
-             style="background-color: #145c43;">
+        <nav class="navbar navbar-expand-lg navbar-dark sigac-navbar">
 
             <div class="container-fluid">
 
                 <!-- LOGOTIPO -->
 
-                <a class="navbar-brand fw-bold fs-4"
+                <a class="navbar-brand"
                    asp-controller="Home"
                    asp-action="Index">
 
@@ -63,13 +222,13 @@
 
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0">
 
-                        @if (User.Identity?.IsAuthenticated == true)
+                        @if (autenticado)
                         {
                             <!-- INICIO -->
 
                             <li class="nav-item">
 
-                                <a class="nav-link text-white"
+                                <a class="nav-link"
                                    asp-controller="Home"
                                    asp-action="Index">
 
@@ -81,11 +240,11 @@
 
                             <!-- MÓDULOS DEL ADMINISTRADOR -->
 
-                            @if (User.IsInRole("Administrador"))
+                            @if (esAdmin)
                             {
                                 <li class="nav-item">
 
-                                    <a class="nav-link text-white"
+                                    <a class="nav-link"
                                        asp-controller="Socio"
                                        asp-action="Index">
 
@@ -97,7 +256,7 @@
 
                                 <li class="nav-item">
 
-                                    <a class="nav-link text-white"
+                                    <a class="nav-link"
                                        asp-controller="Puesto"
                                        asp-action="Index">
 
@@ -109,7 +268,7 @@
 
                                 <li class="nav-item">
 
-                                    <a class="nav-link text-white"
+                                    <a class="nav-link"
                                        asp-controller="ConceptoCobro"
                                        asp-action="Index">
 
@@ -122,12 +281,11 @@
 
                             <!-- MÓDULO DE DEUDAS -->
 
-                            @if (User.IsInRole("Administrador") ||
-                                 User.IsInRole("Cajero"))
+                            @if (esAdmin || esCajero)
                             {
                                 <li class="nav-item dropdown">
 
-                                    <a class="nav-link dropdown-toggle text-white"
+                                    <a class="nav-link dropdown-toggle"
                                        href="#"
                                        role="button"
                                        data-bs-toggle="dropdown"
@@ -151,7 +309,7 @@
 
                                         </li>
 
-                                        @if (User.IsInRole("Administrador"))
+                                        @if (esAdmin)
                                         {
                                             <li>
 
@@ -191,11 +349,11 @@
 
                             <!-- MÓDULO DE PAGOS -->
 
-                            @if (User.IsInRole("Cajero"))
+                            @if (esCajero)
                             {
                                 <li class="nav-item">
 
-                                    <a class="nav-link text-white"
+                                    <a class="nav-link"
                                        asp-controller="Pago"
                                        asp-action="Registrar">
 
@@ -208,12 +366,11 @@
 
                             <!-- MÓDULO DE REPORTES -->
 
-                            @if (User.IsInRole("Administrador") ||
-                                 User.IsInRole("Cajero"))
+                            @if (esAdmin || esCajero)
                             {
                                 <li class="nav-item dropdown">
 
-                                    <a class="nav-link dropdown-toggle text-white"
+                                    <a class="nav-link dropdown-toggle"
                                        href="#"
                                        role="button"
                                        data-bs-toggle="dropdown"
@@ -238,11 +395,15 @@
                                         </li>
 
                                         <li>
+
                                             <a class="dropdown-item"
                                                asp-controller="Reporte"
                                                asp-action="DeudasPorSocio">
+
                                                 Deudas por socio
+
                                             </a>
+
                                         </li>
 
                                     </ul>
@@ -255,26 +416,30 @@
 
                     <!-- INFORMACIÓN DEL USUARIO -->
 
-                    @if (User.Identity?.IsAuthenticated == true)
+                    @if (autenticado)
                     {
-                        <div class="d-flex align-items-center gap-3">
+                        <div class="sigac-user-area">
 
-                            <div class="text-white">
+                            <!-- ICONO Y ROL ÚNICO -->
 
-                                <strong>@User.Identity.Name</strong>
+                            <div class="sigac-role">
 
-                                @if (User.IsInRole("Administrador"))
-                                {
-                                    <span class="badge bg-warning text-dark">
-                                        Administrador
-                                    </span>
-                                }
-                                else if (User.IsInRole("Cajero"))
-                                {
-                                    <span class="badge bg-light text-success">
-                                        Cajero
-                                    </span>
-                                }
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                     viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.7"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round"
+                                     aria-hidden="true">
+
+                                    <circle cx="12" cy="8" r="3.5" />
+
+                                    <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
+
+                                </svg>
+
+                                <span>@rolActual</span>
 
                             </div>
 
@@ -288,7 +453,24 @@
                                   class="mb-0">
 
                                 <button type="submit"
-                                        class="btn btn-outline-light btn-sm">
+                                        class="sigac-logout">
+
+                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                         viewBox="0 0 24 24"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="1.7"
+                                         stroke-linecap="round"
+                                         stroke-linejoin="round"
+                                         aria-hidden="true">
+
+                                        <path d="M10 17l5-5-5-5" />
+
+                                        <path d="M15 12H3" />
+
+                                        <path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5" />
+
+                                    </svg>
 
                                     Cerrar sesión
 
@@ -302,7 +484,7 @@
                     {
                         <a asp-controller="Cuenta"
                            asp-action="Login"
-                           class="btn btn-outline-light">
+                           class="sigac-logout">
 
                             Iniciar sesión
 
@@ -323,13 +505,25 @@
 
         <main role="main" class="pb-3">
 
-            @if (User.Identity?.IsAuthenticated == true &&
-                 (User.IsInRole("Administrador") || User.IsInRole("Cajero")))
+            <!-- NOTIFICACIONES EN TIEMPO REAL -->
+
+            @if (autenticado && (esAdmin || esCajero))
             {
-                <aside id="notificaciones" data-url="@Url.Content("~/hubs/notificaciones")"
+                <aside id="notificaciones"
+                       data-url="@Url.Content("~/hubs/notificaciones")"
                        aria-label="Notificaciones en tiempo real">
-                    <p id="estado-notificaciones" class="text-muted small" role="status" hidden></p>
-                    <div id="lista-notificaciones" aria-live="polite" aria-relevant="additions"></div>
+
+                    <p id="estado-notificaciones"
+                       class="text-muted small"
+                       role="status"
+                       hidden>
+                    </p>
+
+                    <div id="lista-notificaciones"
+                         aria-live="polite"
+                         aria-relevant="additions">
+                    </div>
+
                 </aside>
             }
 
@@ -341,11 +535,11 @@
 
     <!-- PIE DE PÁGINA -->
 
-    <footer class="border-top footer text-muted">
+    <footer class="sigac-footer">
 
-        <div class="container text-center">
+        <div class="container">
 
-            &copy; @DateTime.Now.Year - SIGAC |
+            &copy; @DateTime.Now.Year SIGAC —
             Sistema Integral de Gestión de Asociaciones Comerciales
 
         </div>
@@ -361,14 +555,18 @@
     <script src="~/js/site.js"
             asp-append-version="true"></script>
 
-    <!-- SCRIPTS ESPECÍFICOS DE CADA VISTA -->
+    <!-- SIGNALR -->
 
-    @if (User.Identity?.IsAuthenticated == true &&
-         (User.IsInRole("Administrador") || User.IsInRole("Cajero")))
+    @if (autenticado && (esAdmin || esCajero))
     {
-        <script src="~/lib/signalr/signalr.min.js" asp-append-version="true"></script>
-        <script src="~/js/notificaciones.js" asp-append-version="true"></script>
+        <script src="~/lib/signalr/signalr.min.js"
+                asp-append-version="true"></script>
+
+        <script src="~/js/notificaciones.js"
+                asp-append-version="true"></script>
     }
+
+    <!-- SCRIPTS ESPECÍFICOS DE CADA VISTA -->
 
     @await RenderSectionAsync("Scripts", required: false)
 

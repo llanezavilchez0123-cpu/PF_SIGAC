@@ -1,116 +1,303 @@
 ﻿@{
     ViewData["Title"] = "Inicio";
+
+    var esAdmin = User.IsInRole("Administrador");
+    var esCajero = User.IsInRole("Cajero");
 }
 
-<div class="container mt-5">
+<div class="sigac-landing">
 
-    <div class="text-center mb-5">
+    <!-- PORTADA PRINCIPAL -->
 
-        <h1 class="display-4 fw-bold text-success">
-            SIGAC
-        </h1>
+    <section class="landing-hero">
 
-        <h4>
-            Sistema Integral de Gestión de Asociaciones Comerciales
-        </h4>
+        <div class="landing-hero-content">
 
-        <p class="text-muted">
-            Plataforma de administración comercial y gestión financiera.
-        </p>
+            <h1>Bienvenido a SIGAC</h1>
 
-    </div>
+            <h2>
+                Sistema Integral de Gestión
+                de Asociaciones Comerciales
+            </h2>
 
-    @if (User.Identity?.IsAuthenticated == true)
-    {
-        <div class="card shadow-sm">
+            <p>
+                Una plataforma que transforma la gestión
+                administrativa y financiera de los mercados
+                y asociaciones comerciales del Perú.
+            </p>
 
-            <div class="card-header bg-dark text-white">
-                <h4 class="mb-0">Bienvenido a SIGAC</h4>
-            </div>
+        </div>
 
-            <div class="card-body p-4">
+    </section>
 
-                <div class="alert alert-success">
+    <!-- TARJETAS PRINCIPALES -->
 
-                    <h4>
-                        ¡Bienvenido, @(User.Identity?.Name)!
-                    </h4>
+    <section class="landing-featured">
 
-                    <p class="mb-0">
-                        Has iniciado sesión correctamente en SIGAC.
-                    </p>
+        @if (esAdmin)
+        {
+            <!-- GESTIÓN DE SOCIOS -->
+
+            <a asp-controller="Socio"
+               asp-action="Index"
+               class="landing-card landing-card-primary">
+
+                <div class="landing-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+
+                <h3>Gestión de socios</h3>
+
+                <p>
+                    Administra y organiza la información
+                    de los comerciantes asociados.
+                </p>
+
+                <span>Ingresar →</span>
+
+            </a>
+
+            <!-- PUESTOS COMERCIALES -->
+
+            <a asp-controller="Puesto"
+               asp-action="Index"
+               class="landing-card">
+
+                <div class="landing-icon">
+                    <i class="bi bi-shop"></i>
+                </div>
+
+                <h3>Puestos comerciales</h3>
+
+                <p>
+                    Gestiona los espacios comerciales
+                    y sus propietarios.
+                </p>
+
+                <span>Ingresar →</span>
+
+            </a>
+        }
+        else if (esCajero)
+        {
+            <!-- REGISTRAR PAGOS -->
+
+            <a asp-controller="Pago"
+               asp-action="Registrar"
+               class="landing-card landing-card-primary">
+
+                <div class="landing-icon">
+                    <i class="bi bi-credit-card"></i>
+                </div>
+
+                <h3>Registrar pagos</h3>
+
+                <p>
+                    Registra los pagos de los comerciantes
+                    de manera segura y organizada.
+                </p>
+
+                <span>Ingresar →</span>
+
+            </a>
+
+            <!-- CONSULTAR DEUDAS -->
+
+            <a asp-controller="Deuda"
+               asp-action="Index"
+               class="landing-card">
+
+                <div class="landing-icon">
+                    <i class="bi bi-receipt"></i>
+                </div>
+
+                <h3>Consultar deudas</h3>
+
+                <p>
+                    Consulta los cargos pendientes
+                    y las obligaciones comerciales.
+                </p>
+
+                <span>Ingresar →</span>
+
+            </a>
+        }
+
+        <!-- REPORTES FINANCIEROS -->
+        @if (esAdmin || esCajero)
+        {
+            <div class="landing-card landing-reportes">
+
+                <div class="landing-icon">
+                    <i class="bi bi-bar-chart-line"></i>
+                </div>
+
+                <h3>Reportes financieros</h3>
+
+                <p>
+                    Consulta los ingresos y las obligaciones
+                    financieras de la asociación.
+                </p>
+
+                <div class="dropdown landing-reportes-dropdown">
+
+                    <button type="button"
+                            class="landing-reportes-btn"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
+
+                        Ver reportes
+
+                        <i class="bi bi-chevron-down"></i>
+
+                    </button>
+
+                    <ul class="dropdown-menu landing-reportes-menu">
+
+                        <li>
+
+                            <a class="dropdown-item"
+                               asp-controller="Reporte"
+                               asp-action="Caja">
+
+                                <i class="bi bi-bar-chart-line"></i>
+
+                                <div>
+                                    <strong>Reporte de caja</strong>
+                                    <small>
+                                        Ingresos por período
+                                    </small>
+                                </div>
+
+                            </a>
+
+                        </li>
+
+                        <li>
+                            <hr class="dropdown-divider" />
+                        </li>
+
+                        <li>
+
+                            <a class="dropdown-item"
+                               asp-controller="Reporte"
+                               asp-action="DeudasPorSocio">
+
+                                <i class="bi bi-person-lines-fill"></i>
+
+                                <div>
+                                    <strong>Deudas por socio</strong>
+                                    <small>
+                                        Obligaciones por comerciante
+                                    </small>
+                                </div>
+
+                            </a>
+
+                        </li>
+
+                    </ul>
 
                 </div>
 
-                <p>
-                    <strong>Usuario:</strong>
-                    @(User.Identity?.Name)
-                </p>
+            </div>
+        }
+
+    </section>
+
+    <!-- MÓDULOS COMPLEMENTARIOS DEL ADMINISTRADOR -->
+    @if (esAdmin)
+    {
+        <section class="landing-modules">
+
+            <div class="landing-section-title">
+
+                <h2>Gestión administrativa y comercial</h2>
 
                 <p>
-                    <strong>Rol:</strong>
-
-                    @if (User.IsInRole("Administrador"))
-                    {
-                        <span class="badge bg-primary">
-                            Administrador
-                        </span>
-                    }
-                    else if (User.IsInRole("Cajero"))
-                    {
-                        <span class="badge bg-success">
-                            Cajero
-                        </span>
-                    }
+                    Herramientas para el control de cobros
+                    y obligaciones comerciales.
                 </p>
-
-                <p>
-                    <strong>Sesión:</strong>
-
-                    <span class="badge bg-success">
-                        Activa
-                    </span>
-                </p>
-
-                <hr />
-
-                <form asp-controller="Cuenta"
-                      asp-action="CerrarSesion"
-                      method="post">
-
-                    <button type="submit"
-                            class="btn btn-danger">
-                        Cerrar sesión
-                    </button>
-
-                </form>
 
             </div>
 
-        </div>
-    }
-    else
-    {
-        <div class="card shadow-sm text-center">
+            <div class="landing-module-grid modulos-administrativos">
 
-            <div class="card-body p-5">
+                <!-- CONCEPTOS DE COBRO -->
 
-                <h3>Bienvenido a nuestra plataforma</h3>
+                <a asp-controller="ConceptoCobro"
+                   asp-action="Index"
+                   class="landing-module">
 
-                <p class="text-muted">
-                    Inicia sesión para acceder a las funcionalidades
-                    del sistema.
-                </p>
+                    <i class="bi bi-cash-stack"></i>
 
-                <a asp-controller="Cuenta"
-                   asp-action="Login"
-                   class="btn btn-success">
-                    Iniciar sesión
+                    <h4>Conceptos de cobro</h4>
+
+                    <p>
+                        Configura los conceptos e importes.
+                    </p>
+
+                    <span>Explorar →</span>
+
+                </a>
+
+                <!-- DEUDA INDIVIDUAL -->
+
+                <a asp-controller="Deuda"
+                   asp-action="GenerarIndividual"
+                   class="landing-module">
+
+                    <i class="bi bi-file-earmark-plus"></i>
+
+                    <h4>Deuda individual</h4>
+
+                    <p>
+                        Genera cargos para un puesto comercial.
+                    </p>
+
+                    <span>Explorar →</span>
+
+                </a>
+
+                <!-- DEUDAS MASIVAS -->
+
+                <a asp-controller="Deuda"
+                   asp-action="GenerarMasiva"
+                   class="landing-module">
+
+                    <i class="bi bi-files"></i>
+
+                    <h4>Deudas masivas</h4>
+
+                    <p>
+                        Genera cargos para los puestos activos.
+                    </p>
+
+                    <span>Explorar →</span>
+
+                </a>
+
+                <!-- CONSULTA DE DEUDAS -->
+
+                <a asp-controller="Deuda"
+                   asp-action="Index"
+                   class="landing-module">
+
+                    <i class="bi bi-receipt-cutoff"></i>
+
+                    <h4>Consulta de deudas</h4>
+
+                    <p>
+                        Revisa los cargos pendientes y pagados.
+                    </p>
+
+                    <span>Explorar →</span>
+
                 </a>
 
             </div>
 
-        </div>
+        </section>
     }
 
 </div>
